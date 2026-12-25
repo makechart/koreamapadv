@@ -1,0 +1,6 @@
+# Change Logs
+
+## v0.0.1
+
+ - init release: South Korea map ( nation: province / city, county, district; province: city, county, district / eup, myeon, dong ) ported from japanmapadv, map data from vuski/admdongkor ( based on Statistics Korea SGIS, KOGL Type 1; CC BY 4.0 ), version 2026-10-01
+ - English names by Revised Romanization ( tool/roman.js ); old province names and codes ( 강원도 42, 전라북도 45, 전라남도 46, 광주광역시 29 ) still match
