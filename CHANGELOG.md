@@ -1,5 +1,10 @@
 # Change Logs
 
+## v0.0.2
+
+ - fix: a few points ( where topojson closes a tiny ring with the same point it started with ) were rescaled twice and flew off, drawing long spikes - very visible as walls in the 3d style
+ - sample: per-province maps use the 시군구 rows themselves ( 읍면동 blank ) instead of summing their 동
+
 ## v0.0.1
 
  - init release: South Korea map ( nation: province / city, county, district; province: city, county, district / eup, myeon, dong ) ported from japanmapadv, map data from vuski/admdongkor ( based on Statistics Korea SGIS, KOGL Type 1; CC BY 4.0 ), version 2026-10-01

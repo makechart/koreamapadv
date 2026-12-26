@@ -438,7 +438,11 @@ mod = ({context, t, data, manager, cls}) ->
     y1 := y1 >? q.1
   overflow = main.length < outline.length
   k = 1000 / ((x1 - x0) or 1)
+  # topojson 補成 4 點的小環, 收尾的點跟第一點是同一個陣列: 每個點只換算一次, 不然會被移兩次而飛出去
+  done = new Set!
   for f in towns ++ villages ++ [{polys: outline}] => each-point f.polys, (q) ->
+    if done.has q => return
+    done.add q
     q.0 = (q.0 - x0) * k
     q.1 = (q.1 - y0) * k
   W = 1000
@@ -460,7 +464,7 @@ mod = ({context, t, data, manager, cls}) ->
   set-script geo, \ko
 
   # 範例資料 ( dist/sample/nation.json, 由 tool/sample.js 產生; 指數是虛構的亂數 ), 用到才載入.
-  # 每列 [시도, 시군구, 읍면동, ...值] ( 韓文名稱 ): 全國圖取읍면동空白的列; 市道圖取該市道읍면동有值的列
+  # 每列 [시도, 시군구, 읍면동, ...值] ( 韓文名稱 ): 全國圖取읍면동空白的列; 市道圖取該市道的列: 읍면동空白的是시군구自己的值 ( 不然會是它各동的合計 )
   sample: ->
     get-json manager, cls, "sample/nation.json"
       .catch (e) ->
@@ -471,7 +475,7 @@ mod = ({context, t, data, manager, cls}) ->
           rows = rows.filter((r) -> !r.2).map (r) -> [r.0, r.1] ++ r.slice 3
           head = [head.0, head.1] ++ head.slice 3
         else
-          rows = rows.filter((r) -> r.0 == province.name and r.1 and r.2).map (r) -> r.slice 1
+          rows = rows.filter((r) -> r.0 == province.name and r.1).map (r) -> r.slice 1
           head = head.slice 1
         raw: rows.map (r) -> Object.fromEntries head.map (h, i) -> [h, r[i]]
         binding: {
