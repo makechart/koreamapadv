@@ -80,6 +80,7 @@ mctest.suite do
     SE: sample \서울특별시
     GG: sample \경기도
     GB: sample \경상북도
+    IC: sample \인천광역시
     JN: sample \전남광주통합특별시
     JJ: sample \제주특별자치도
   cases:
@@ -125,6 +126,8 @@ mctest.suite do
     * name: "province:SE-all", block: {level: 'province/11'}, config: {village: {mode: \all}}, data: \SE
     * name: "province:GG", block: {level: 'province/KR-41'}, data: \GG
     * name: "province:GB-dokdo", block: {level: 'province/Gyeongbuk'}, config: {village: {mode: \all}}, data: \GB
+    * name: "province:GB-inset-off", block: {level: 'province/Gyeongbuk'}, config: {inset: false}, data: \GB
+    * name: "province:IC", block: {level: 'province/인천'}, data: \IC
     * name: "province:JN-bubble", block: {level: 'province/전라남도'}, config: {mode: \bubble}, data: \JN
     * name: "province:JJ", block: {level: 'province/제주도'}, config: {village: {mode: \all}, label: {village: true}}, data: \JJ
     * name: "province:click", block: {level: 'province/11'}, data: \SE, steps: [click('11110')]

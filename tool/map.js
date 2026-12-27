@@ -80,7 +80,7 @@ const scale1000 = (fc) => {
   return ([x, y]) => [(x - x0) * k, (y - y0) * k];
 };
 // features ( 已投影 ) 為下層 lower, 依 group(props) 合成上層 upper, 上層的 properties 由 upperProps(code, props[]) 給.
-// keep: 已投影的範圍 [[x0, y0], [x1, y1]], 起點在裡面的環不被小島過濾拿掉
+// keep: 已投影的範圍 [[x0, y0], [x1, y1]], 起點在裡面的環不被小島過濾拿掉. 回傳檔案大小與投影座標 -> 檔案座標 ( tf )
 const build = ({ features, lower, upper, group, upperProps, keep, file }) => {
   const fc = { type: 'FeatureCollection', features };
   const tf = scale1000(fc);
@@ -104,7 +104,7 @@ const build = ({ features, lower, upper, group, upperProps, keep, file }) => {
   };
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify(topo));
-  return fs.statSync(file).size;
+  return { size: fs.statSync(file).size, tf };
 };
 
 const sum = (a, k) => a.reduce((s, p) => s + (p[k] || 0), 0);
@@ -170,7 +170,27 @@ const short = (s) => { const t = s.replace(/[시군구읍면동]$/, ''); return 
     upperProps: (code, ps) => ({ ...sidos[code], area: Math.round(sum(ps, 'area')) }),
     keep: DOKDO.map(albers),
     file: path.join(out, 'nation.json')
+  }).size;
+
+  // 離島框 ( 圖表的 inset 設定, 預設開 ): 經緯度範圍 box [西, 南, 東, 北] 內的島整塊移過去, 左上角對到 to [經, 緯], 放大 k 倍 ( 選填 ).
+  // 沒有 to 的: 開啟時不移、也不框進地圖範圍 ( 會被裁掉 ). name / en: 框左上角的名稱. 存檔案座標
+  // proj: 投影, tf: 投影座標 -> 檔案座標 ( build 回傳的 )
+  const insetOf = (proj, tf, list) => list.map(({ box: [l0, b0, l1, b1], to, k, name, en }) => {
+    const ps = [[l0, b0], [l1, b0], [l0, b1], [l1, b1], [(l0 + l1) / 2, b0], [(l0 + l1) / 2, b1]].map((q) => tf(proj(q)));
+    const r = (v) => Math.round(v * 100) / 100;
+    const xs = ps.map((q) => q[0]), ys = ps.map((q) => q[1]);
+    return { box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map(r), ...(to ? { to: tf(proj(to)).map(r) } : {}), ...(k ? { k } : {}), ...(name ? { name, en } : {}) };
   });
+  // 市道圖的離島框. 慶尚北道: 鬱陵島與獨島縮成 0.6 倍, 放到蔚珍東邊的海上, 本土可以畫大.
+  // 仁川: 甕津郡的白翎島、大青島、小青島 ( 西北 120km ) 縮成 0.7 倍, 放到延坪島西南的海上
+  const PROV_INSET = {
+    28: [
+      { box: [124.5, 37.6, 125.1, 38.1], to: [125.5, 37.55], k: 0.7, name: '백령도·대청도', en: 'Baengnyeongdo & Daecheongdo' }
+    ],
+    47: [
+      { box: [130.6, 37.1, 132, 37.7], to: [129.55, 37.1], k: 0.6, name: '울릉도·독도', en: 'Ulleungdo & Dokdo' }
+    ]
+  };
 
   // 各市道: 等積圓錐, 標準緯線取範圍的 1/6 與 5/6
   const index = [];
@@ -180,12 +200,14 @@ const short = (s) => { const t = s.replace(/[시군구읍면동]$/, ''); return 
     for (const u of us) eachCoord(u.geom, ([x, y]) => { a0 = Math.min(a0, x); a1 = Math.max(a1, x); b0 = Math.min(b0, y); b1 = Math.max(b1, y); });
     const lc = (a0 + a1) / 2, pc = (b0 + b1) / 2, d = b1 - b0;
     const proj = d3.geoConicEqualArea().rotate([-lc, 0]).center([0, pc]).parallels([b0 + d / 6, b1 - d / 6]).scale(1000).translate([0, 0]);
-    sizes[p.code] = build({
+    const built = build({
       features: us.map((u) => ({ type: 'Feature', properties: dongProps(u), geometry: projectGeom(u.geom, proj) })),
       lower: 'dong', upper: 'sigungu', group: (q) => q.sgg, upperProps: sggProps,
       keep: DOKDO.map(proj),
       file: path.join(out, 'province', `${p.code}.json`)
     });
+    sizes[p.code] = built.size;
+    if (PROV_INSET[p.code]) p.inset = insetOf(proj, built.tf, PROV_INSET[p.code]);
     index.push(p);
   }
   index.sort((a, b) => a.code.localeCompare(b.code));
