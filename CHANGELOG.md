@@ -1,5 +1,12 @@
 # Change Logs
 
+## v0.0.3
+
+ - island insets ( new config `inset`, on by default, as in japanmapadv ): far-off islands are moved, rescaled, into a named frame in an empty corner - Gyeongbuk ( Ulleungdo & Dokdo ), Incheon ( Baengnyeongdo & Daecheongdo ). Islands stay in place in the 3d and cartogram modes and when zoomed in
+ - frames widen to fit their names, and region names near the edge are pushed inward instead of being cut off
+ - tests: `province:GB-inset-off`, `province:IC`
+ - `palette` declares `inactive` rules for the editor: when regions are colored by value ( `color-by` value, or auto with a value field ) and not drawn as pies, the palette has no effect and the editor points to `heat.sequential` / `heat.diverging` instead
+
 ## v0.0.2
 
  - fix: a few points ( where topojson closes a tiny ring with the same point it started with ) were rescaled twice and flew off, drawing long spikes - very visible as walls in the 3d style
