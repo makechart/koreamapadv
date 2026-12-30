@@ -1,5 +1,10 @@
 # Change Logs
 
+## v0.0.4
+
+ - the color bar's cell widens to fit its labels, so long ones ( a value with its unit, e.g. `9.03k人/km²` ) are no longer cut off on the right
+
+
 ## v0.0.3
 
  - island insets ( new config `inset`, on by default, as in japanmapadv ): far-off islands are moved, rescaled, into a named frame in an empty corner - Gyeongbuk ( Ulleungdo & Dokdo ), Incheon ( Baengnyeongdo & Daecheongdo ). Islands stay in place in the 3d and cartogram modes and when zoomed in
